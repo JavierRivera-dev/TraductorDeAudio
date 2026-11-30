@@ -1,10 +1,17 @@
+import os
 from pathlib import Path
-
+from flask.cli import load_dotenv
 from flask import Flask, jsonify, render_template, request
 import whisper
+import deepl
 
 
 app = Flask(__name__)
+load_dotenv()
+api_key = os.getenv("API_KEY")
+
+deepl_client = deepl.DeepLClient(api_key)
+
 
 TIPOS_AUDIO = {
     "audio/wav": ".wav",
@@ -63,6 +70,25 @@ def transcribir_audio(audio_path=None):
     return jsonify({
         "texto_transcrito": texto_transcrito,
         "idioma_detectado": resultado.get("language", "No detectado"),
+    })
+
+@app.route("/api/traducir_texto", methods=["POST"])
+def traducir_texto():
+    texto = request.form.get("texto")
+    idioma_destino = request.form.get("idioma_destino")
+
+    if not texto or not idioma_destino:
+        return jsonify({"error": "Faltan parámetros requeridos."}), 400
+
+    try:
+        resultado = deepl_client.translate_text(texto, target_lang=idioma_destino)
+        texto_traducido = resultado.text  # type: ignore
+    except Exception as e:
+        app.logger.exception("Error al traducir el texto")
+        return jsonify({"error": "Ocurrió un error al traducir el texto."}), 500
+
+    return jsonify({
+        "texto_traducido": texto_traducido,
     })
 
 if __name__ == "__main__":

@@ -2,7 +2,10 @@ const btnGrabar = document.getElementById("btnGrabar");
 const resultado = document.getElementById("resultado");
 const btnDetener = document.getElementById("btnDetener");
 const estado = document.getElementById("estado");
-const tab = document.getElementById("tablaResultados");
+const lang = document.getElementById("idioma_destino");
+const btnTraducir = document.getElementById("traducir");
+const resultadoTraduccion = document.getElementById("resultado_traduccion");
+const seccionResultados = document.getElementById("seccionResultados");
 
 let grabadora = null;
 let flujoAudio = null;
@@ -18,10 +21,11 @@ function detenerMicrofono() {
 function restablecerControles() {
     detenerMicrofono();
     grabadora = null;
-    btnDetener.style.display = "none";
+    btnDetener.hidden = true;
     btnDetener.disabled = false;
     btnGrabar.disabled = false;
-    btnGrabar.style.display = "inline-block";
+    btnGrabar.hidden = false;
+    document.body.classList.remove("grabando");
 }
 
 async function convertirAWav(audioBlob) {
@@ -106,6 +110,8 @@ btnGrabar.addEventListener("click", async () => {
     btnGrabar.disabled = true;
     resultado.textContent = "";
     estado.textContent = "Estado: Solicitando acceso al micrófono...";
+    seccionResultados.hidden = true;
+    resultadoTraduccion.textContent = "La traducción aparecerá aquí.";
 
     try {
         flujoAudio = await navigator.mediaDevices.getUserMedia({ audio: true });
@@ -147,12 +153,14 @@ btnGrabar.addEventListener("click", async () => {
                 resultado.textContent = `${datos.respuesta} Archivo: ${datos.archivo}`;
                 resultado.style.color = "#16a34a";
                 estado.textContent = "Estado: Transcribiendo audio...";
-                btnDetener.style.display = "none";
+                btnDetener.hidden = true;
                 const transcripcion = await trascribirAudio(archivoAudio);
                 document.getElementById("archivo").textContent = datos.archivo;
                 document.getElementById("transcripcion").textContent = transcripcion.texto_transcrito;
-                document.getElementById("idioma").textContent = transcripcion.idioma_detectado;
+                document.getElementById("idioma").textContent = transcripcion.idioma_detectado?.toUpperCase() || "No detectado";
+                seccionResultados.hidden = false;
                 estado.textContent = "Estado: Inactivo";
+                document.body.classList.remove("grabando");
                 
             } catch (error) {
                 resultado.textContent = `Error: ${error.message}`;
@@ -164,9 +172,10 @@ btnGrabar.addEventListener("click", async () => {
         });
 
         grabadora.start();
-        btnGrabar.style.display = "none";
-        btnDetener.style.display = "inline-block";
+        btnGrabar.hidden = true;
+        btnDetener.hidden = false;
         estado.textContent = "Estado: Grabando...";
+        document.body.classList.add("grabando");
     } catch (error) {
         resultado.textContent = `No se pudo iniciar la grabación: ${error.message}`;
         resultado.style.color = "#dc2626";
@@ -193,5 +202,42 @@ async function trascribirAudio(archivo) {
         body: formulario,
     });
     const datos = await respuesta.json();
+    if (!respuesta.ok) {
+        throw new Error(datos.error || "No se pudo transcribir el audio.");
+    }
     return datos;
 }
+
+async function traducirTexto(texto, idiomaDestino) {
+    if (!texto) return;
+    btnTraducir.disabled = true;
+    btnTraducir.textContent = "Traduciendo...";
+    resultadoTraduccion.textContent = "Generando traducción...";
+
+    try {
+        const formulario = new FormData();
+        formulario.append("texto", texto);
+        formulario.append("idioma_destino", idiomaDestino);
+        const respuesta = await fetch("/api/traducir_texto", {
+            method: "POST",
+            body: formulario,
+        });
+        const datos = await respuesta.json();
+        if (!respuesta.ok) {
+            throw new Error(datos.error || "No se pudo traducir el texto.");
+        }
+        resultadoTraduccion.textContent = datos.texto_traducido;
+    } catch (error) {
+        resultadoTraduccion.textContent = `Error: ${error.message}`;
+    } finally {
+        btnTraducir.disabled = false;
+        btnTraducir.textContent = "Traducir";
+    }
+}
+
+btnTraducir.addEventListener("click", () => {
+    traducirTexto(
+        document.getElementById("transcripcion").textContent,
+        lang.value,
+    );
+});

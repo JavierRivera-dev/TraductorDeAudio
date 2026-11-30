@@ -3,31 +3,94 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Web con Python + JS</title>
+    <title>Traductor de audio</title>
     <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
-    <main class="contenedor">
-        <h1>Grabadora de audio</h1>
-        <button id="btnGrabar">Grabar Audio</button>
-        <button id="btnDetener" style="display: none;">Detener Grabación</button>
-        <p id="estado" aria-live="polite">Estado: Inactivo</p>
-        <p id="resultado" aria-live="polite"></p>
+    <main class="contenedor" id="contenedorPrincipal">
+        <header class="encabezado">
+            <div class="icono-app" aria-hidden="true">
+                <svg viewBox="0 0 24 24">
+                    <path d="M12 15a3 3 0 0 0 3-3V5a3 3 0 1 0-6 0v7a3 3 0 0 0 3 3Z"></path>
+                    <path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v3M8 22h8"></path>
+                </svg>
+            </div>
+            <div>
+                <p class="eyebrow">Asistente de voz</p>
+                <h1>Traductor de audio</h1>
+            </div>
+        </header>
 
-        <table id="tablaResultados" style="width: 100%; border-collapse: collapse; margin-top: 20px;">
-            <thead>
-                <tr>
-                    <th>Archivo</th>
-                    <th>Transcripción</th>
-                    <th>Idioma</th>
-                </tr>
-            </thead>
-            <tbody id="tablaResultados">
-                <td id="archivo"></td>
-                <td id="transcripcion"></td>
-                <td id="idioma"></td>
-            </tbody>
-        </table>
+        <section class="panel-grabacion" aria-label="Controles de grabación">
+            <div class="estado-grabacion">
+                <span class="indicador" aria-hidden="true"></span>
+                <p id="estado" aria-live="polite">Estado: Inactivo</p>
+            </div>
+            <div class="controles-grabacion">
+                <button class="boton boton-primario" id="btnGrabar" type="button">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <circle cx="12" cy="12" r="6"></circle>
+                    </svg>
+                    <span>Grabar audio</span>
+                </button>
+                <button class="boton boton-detener" id="btnDetener" type="button" hidden>
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <rect x="7" y="7" width="10" height="10" rx="2"></rect>
+                    </svg>
+                    <span>Detener grabación</span>
+                </button>
+            </div>
+        </section>
+
+        <p id="resultado" class="mensaje" aria-live="polite"></p>
+
+        <section class="resultado-audio" id="seccionResultados" hidden>
+            <div class="seccion-titulo">
+                <span>Resultado</span>
+            </div>
+            <div class="tabla-contenedor">
+                <table id="tablaResultados">
+                    <thead>
+                        <tr>
+                            <th>Archivo</th>
+                            <th>Transcripción</th>
+                            <th>Idioma</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td id="archivo" data-label="Archivo"></td>
+                            <td id="transcripcion" data-label="Transcripción"></td>
+                            <td id="idioma" data-label="Idioma"></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="panel-traduccion">
+                <label for="idioma_destino">Traducir a</label>
+                <div class="acciones-traduccion">
+                    <select id="idioma_destino">
+                        <option value="es">Español</option>
+                        <option value="en">Inglés</option>
+                        <option value="fr">Francés</option>
+                        <option value="de">Alemán</option>
+                        <option value="it">Italiano</option>
+                        <option value="pt">Portugués</option>
+                        <option value="zh">Chino</option>
+                        <option value="ja">Japonés</option>
+                    </select>
+                    <button id="traducir" class="boton boton-traducir" type="button">
+                        Traducir
+                    </button>
+                </div>
+            </div>
+
+            <section class="tarjeta-traduccion" aria-labelledby="titulo-traduccion">
+                <h2 id="titulo-traduccion">Traducción</h2>
+                <p id="resultado_traduccion" aria-live="polite">La traducción aparecerá aquí.</p>
+            </section>
+        </section>
     </main>
 
     <script src="/static/script.js"></script>
